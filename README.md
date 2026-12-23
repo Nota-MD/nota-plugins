@@ -30,7 +30,7 @@ capabilities declared in its `plugin.toml`.
 
 | Extension | id | Version | Purpose |
 |---|---|---:|---|
-| AI assistant | `nota.ai` | 0.1.10 | Rewrite, continue, summarize and translate with your own API configuration |
+| AI assistant | `nota.ai` | 0.1.11 | Rewrite, continue, summarize and translate with your own API configuration |
 | Backlinks | `nota.backlinks` | 0.1.2 | List incoming, outgoing and unresolved links for the current note |
 | CJK spacing | `nota.cjk-spacing` | 0.1.2 | Normalize configurable spaces between Chinese or Japanese text and Latin text |
 | Git | `nota.git` | 0.1.3 | Status, diffs, history and commits using system Git |

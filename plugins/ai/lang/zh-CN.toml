@@ -145,11 +145,15 @@ description = "写作助手：润色、续写、总结、翻译。需要自备 A
 "There is nothing to ask again yet" = "还没有可以重问的内容"
 "Model: %s" = "模型：%s"
 "No API key yet: fill it in under Settings → Extensions." = "还没填 API 密钥：在「设置 → 拓展」里填。"
+"MCP tools are unavailable: %s" = "MCP 工具不可用：%s"
+"The model exceeded the MCP tool-call limit." = "模型超过了 MCP 工具调用的轮数上限。"
 
 # ⚠️ 下面四条来自 `plugin.toml` 的 `[[settings]]`（宿主画的设置页上用），
 # 不是 `.lua` 里的字面量——`tools/i18n-check.sh` 两处都扫。
 "Characters the AI may read" = "AI 可读的字符上限"
 "Stream output" = "流式输出"
+"Local MCP server URL" = "本地 MCP 服务器地址"
+"Optional Streamable HTTP MCP endpoint on localhost, 127.0.0.1, or ::1. Leave empty to disable MCP tools." = "可选的本地 Streamable HTTP MCP 地址，仅限 localhost、127.0.0.1 或 ::1。留空即可关闭 MCP 工具。"
 "Sent only to the address above. Local models (Ollama / LM Studio) usually need no key — any value will do." = "只发给上面那个地址。本机模型（Ollama / LM Studio）通常不要密钥，随便填一个即可。"
 "Show text as the model generates it. Nota falls back to a normal response when an endpoint ignores or rejects streaming." = "模型生成时逐步显示正文；接口忽略或拒绝流式请求时自动改用普通响应。"
 "An OpenAI-compatible URL including /v1. For a local service, http://127.0.0.1:11434/v1 works." = "OpenAI 兼容的地址（含 /v1）。本机服务可以填 http://127.0.0.1:11434/v1"

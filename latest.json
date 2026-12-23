@@ -1,20 +1,20 @@
 {
   "schema": 1,
   "repository": "Nota-plugins",
-  "release": "update-20261213-2",
-  "host_api": "v2.7",
+  "release": "update-20261223-1",
+  "host_api": "v2.8",
   "host_minimum": "0.19.3-beta",
-  "generated_at": "2026-12-13T12:59:35Z",
+  "generated_at": "2026-12-23T13:33:36Z",
   "plugins": [
     {
       "id": "nota.ai",
       "name": "AI assistant",
-      "api": "v2.5",
-      "version": "0.1.10",
-      "file": "nota.ai-0.1.10.nota-plugin",
-      "size": 64762,
-      "sha256": "e807c883feaeb8cd17c88647af60d501ef3b93c5365e82f1d43024cf587002a2",
-      "url": "https://github.com/Nota-MD/Nota-plugins/releases/download/update-20261213-2/nota.ai-0.1.10.nota-plugin"
+      "api": "v2.8",
+      "version": "0.1.11",
+      "file": "nota.ai-0.1.11.nota-plugin",
+      "size": 66839,
+      "sha256": "78272764ff7ef5263a7c1b3c23700c23016458f252bfe519546aeba62726f3e6",
+      "url": "https://github.com/Nota-MD/Nota-plugins/releases/download/update-20261223-1/nota.ai-0.1.11.nota-plugin"
     },
     {
       "id": "nota.backlinks",

@@ -54,6 +54,7 @@ local store = require("store")
 local scope = require("scope")
 local request = require("request")
 local prompt = require("prompt")
+local mcp = require("mcp")
 
 local M = {}
 
@@ -397,13 +398,48 @@ function M.send(nota, chat, text, again)
   -- to remove that temporary text, but for turns that did not push (streaming off, or the other side does not support streaming)
   -- there is no need to bother the frontend.
   local pushed = false
-  local r = request.ask(nota, messages, function(text)
+  local on_delta = function(text)
     pushed = true
     -- ⚠️ What is pushed is "the full text up to this moment", and it **is push, not pull**—while this command runs,
     -- the host holds the `plugins` lock, and `nota.ui.refresh()` cannot return in between. See
     -- the table at the top of `request.lua::stream_request`.
     nota.ui.stream(text)
-  end)
+  end
+  local mcp_plan = mcp.plan(nota)
+  if mcp_plan and mcp_plan.error then
+    chat.msgs[#chat.msgs + 1] = {
+      role = "note",
+      text = T("MCP tools are unavailable: %s", mcp_plan.error),
+    }
+    mcp_plan = nil
+  end
+  local r
+  local mcp_rounds = 0
+  while true do
+    local options = mcp_plan
+        and { tools = mcp_plan.definitions, stream = false }
+      or nil
+    r = request.ask(nota, messages, options and nil or on_delta, options)
+    if not r.ok or type(r.tool_calls) ~= "table" or #r.tool_calls == 0 then
+      break
+    end
+    mcp_rounds = mcp_rounds + 1
+    if mcp_rounds > 6 then
+      r = {
+        ok = false,
+        error = T("The model exceeded the MCP tool-call limit."),
+      }
+      break
+    end
+    messages[#messages + 1] = {
+      role = "assistant",
+      content = r.text or "",
+      tool_calls = r.tool_calls,
+    }
+    for _, call in ipairs(r.tool_calls) do
+      messages[#messages + 1] = mcp.execute(nota, mcp_plan, call)
+    end
+  end
 
   if pushed and not r.ok then
     -- On success, keep the live preview until refreshed panel content replaces

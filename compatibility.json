@@ -1,10 +1,10 @@
 {
   "host": {
-    "api": "v2.7",
+    "api": "v2.8",
     "minimum": "0.19.3-beta"
   },
   "plugin_api": {
-    "nota.ai": "v2.5",
+    "nota.ai": "v2.8",
     "nota.backlinks": "v2.3",
     "nota.cjk-spacing": "v2.3",
     "nota.git": "v2.3",
@@ -14,7 +14,7 @@
     "nota-md.vim": "v2.3"
   },
   "plugins": {
-    "nota.ai": "0.1.10",
+    "nota.ai": "0.1.11",
     "nota.backlinks": "0.1.2",
     "nota.cjk-spacing": "0.1.2",
     "nota.git": "0.1.3",

@@ -77,7 +77,7 @@ local STREAM_PUSH_MS = 32
 --- ⚠️ The table body is **sent as JSON**; `content-type: application/json` is added by the host
 --- (writing it again would be treated as "already set"; see `写了_content_type` in http.rs).
 --- ⚠️ `messages` is an **array**: in Lua, a table with consecutive integer keys 1..n; the host checks for this.
-local function build_spec(url, key, model, messages, stream)
+local function build_spec(url, key, model, messages, stream, tools)
   return {
     url = url,
     method = "POST",
@@ -98,6 +98,7 @@ local function build_spec(url, key, model, messages, stream)
       -- returning an SSE body, and that path **has no line-by-line parser**; parsing the whole thing as JSON
       -- only yields "not JSON". One fewer key means one fewer place for either side to go wrong.
       stream = stream or nil,
+      tools = type(tools) == "table" and #tools > 0 and tools or nil,
     },
   }
 end
@@ -199,6 +200,21 @@ local function reply_content(body2)
   return nil
 end
 
+local function reply_tool_calls(body2)
+  if type(body2) ~= "table" then
+    return nil
+  end
+  local choices = body2.choices
+  if type(choices) ~= "table" or type(choices[1]) ~= "table" then
+    return nil
+  end
+  local message = choices[1].message
+  if type(message) ~= "table" or type(message.tool_calls) ~= "table" then
+    return nil
+  end
+  return #message.tool_calls > 0 and message.tool_calls or nil
+end
+
 local function reply_error(body2)
   if type(body2) ~= "table" then
     return nil
@@ -234,6 +250,10 @@ local function read_reply(r)
   end
 
   local content = reply_content(r.json)
+  local tool_calls = reply_tool_calls(r.json)
+  if type(tool_calls) == "table" then
+    return { ok = true, text = content or "", tool_calls = tool_calls }
+  end
   if type(content) ~= "string" or content == "" then
     -- When the shape does not match, **say exactly what does not match**: reporting only "generation failed" leaves the user and
     -- the plugin author guessing whether it is a network problem or a changed API.
@@ -252,15 +272,16 @@ end
 --- 2. **Bad parameters** (URL missing scheme, unknown method) — the host **still throws**, because that is
 --- meant for the plugin author. Users can also hit category 2 (they typed the API URL),
 --- so the outer `pcall` stays as a **safety net**, trimming the stack with `clean_error`.
-local function request(nota, messages)
+local function request(nota, messages, options)
   local bail, env = preflight(nota)
   if bail then
     return bail
   end
 
   local r
+  local tools = type(options) == "table" and options.tools or nil
   local ok, err = pcall(function()
-    r = nota.http.post(build_spec(env.url, env.key, env.model, messages, false))
+    r = nota.http.post(build_spec(env.url, env.key, env.model, messages, false, tools))
   end)
 
   if not ok then
@@ -514,16 +535,21 @@ end
 --- Which path this turn takes. **The decision is made only here** (`chat.lua::M.send` neither knows nor should know).
 ---
 --- ⚠️ The fallback-to-full criterion is `partial == ""`; rationale in the table at the top of this section.
-function M.ask(nota, messages, on_delta)
-  if not (on_delta and util.stream_on(nota)) then
-    return request(nota, messages)
+function M.ask(nota, messages, on_delta, options)
+  local tools = type(options) == "table" and options.tools or nil
+  local wants_stream =
+    not (type(tools) == "table" and #tools > 0)
+    and on_delta
+    and util.stream_on(nota)
+  if not wants_stream then
+    return request(nota, messages, options)
   end
 
   local r = stream_request(nota, messages, on_delta)
   if r.ok or (r.partial or "") ~= "" or r.stream_seen then
     return r
   end
-  return request(nota, messages)
+  return request(nota, messages, options)
 end
 
 -- ⚠️ **This line must not be omitted**: when a Lua `require` returns nothing from the module block, it records

@@ -44,6 +44,7 @@ end
 M.KEY_API = "api_key"
 M.KEY_BASE = "base_url"
 M.KEY_MODEL = "model"
+M.KEY_MCP = "mcp_url"
 
 --- Total **characters** allowed for "AI-readable files" (`docs/07` item 61 (c)).
 ---
