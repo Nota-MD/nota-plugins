@@ -1,7 +1,7 @@
 # Nota Plugins
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Nota-MD/Nota/main/src-tauri/icons/nota.svg" width="82" alt="Nota">
+  <img src="https://nota-md.github.io/assets/nota.svg" width="82" alt="Nota">
 </p>
 
 <p align="center">Nota 官方 Lua 拓展仓库。</p>

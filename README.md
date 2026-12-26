@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Nota-MD/Nota/main/src-tauri/icons/nota.svg" width="82" alt="Nota">
+  <img src="https://nota-md.github.io/assets/nota.svg" width="82" alt="Nota">
 </p>
 
 <h1 align="center">Nota Plugins</h1>
